@@ -69,17 +69,25 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key=key)
+                ), None
 
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, NON_ZERO_INTEGER_MESSAGE.format(key=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, NON_ZERO_INTEGER_MESSAGE.format(key=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -113,7 +121,10 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -147,7 +158,12 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 400:
@@ -155,7 +171,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         # You should process the error returned in the json
         error_message = r.text.replace("{", "{{").replace("}", "}}")
-        message = f"Error from server. Status Code: {r.status_code} Data from server: {error_message}"
+        message = (
+            f"Error from server. Status Code: {r.status_code} Data from server: {error_message}"
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -165,7 +183,12 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             response_text = r.text.splitlines()
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse the response. Error: {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse the response. Error: {err}"
+                ),
+                None,
+            )
 
         response_list = []
         for line in response_text:
@@ -183,7 +206,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         # You should process the error returned in the json
         error_message = r.text.replace("{", "{{").replace("}", "}}")
-        message = f"Error from server. Status Code: {r.status_code} Data from server: {error_message}"
+        message = (
+            f"Error from server. Status Code: {r.status_code} Data from server: {error_message}"
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -201,16 +226,26 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
                 parser.Parse(xml_content, True)
                 resp_json = xmltodict.parse(xml_content)
         except XmlDtdError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "XML response contains a DTD, refusing to parse"))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "XML response contains a DTD, refusing to parse"
+                )
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse XML response. Error: {error_message}"))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse XML response. Error: {error_message}"
+                )
+            )
 
         if 200 <= r.status_code < 400:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         error_type = resp_json.get("response", {}).get("messages", {}).get("msg", {}).get("@type")
-        error_message = resp_json.get("response", {}).get("messages", {}).get("msg", {}).get("#text")
+        error_message = (
+            resp_json.get("response", {}).get("messages", {}).get("msg", {}).get("#text")
+        )
 
         if error_type or error_message:
             error = f"ErrorType: {error_type} ErrorMessage: {error_message}"
@@ -282,21 +317,32 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = f"{self._base_url}:{self._port}{endpoint}"
 
         try:
             r = request_func(
-                url, auth=self._auth, verify=config.get("verify_server_cert", True), timeout=SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT, **kwargs
+                url,
+                auth=self._auth,
+                verify=config.get("verify_server_cert", True),
+                timeout=SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT,
+                **kwargs,
             )
         except requests.exceptions.ConnectionError:
             error_message = "Error Details: Connection Refused from the Server"
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {err}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {err}"
+                ),
+                resp_json,
+            )
         return self._process_response(r, action_result)
 
     def _handle_test_connectivity(self, param):
@@ -311,7 +357,10 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         self.save_progress("Connecting to endpoint")
         # make rest call
         ret_val, _response = self._make_rest_call(
-            "/servicesNS/nobody/SA-ITOA/itoa_interface/get_supported_object_types/", action_result, params=None, headers=self._headers
+            "/servicesNS/nobody/SA-ITOA/itoa_interface/get_supported_object_types/",
+            action_result,
+            params=None,
+            headers=self._headers,
         )
 
         if phantom.is_fail(ret_val):
@@ -363,7 +412,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             response = list(filter(None, response))
 
         if not response:
-            return action_result.set_status(phantom.APP_ERROR, "Invalid itsi group id provided"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Invalid itsi group id provided"
+            ), None
 
         if action_id == "get_episode":
             if response.get("status"):
@@ -409,17 +460,24 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         owner = param.get("owner", None)
 
         if status is None and severity is None and owner is None:
-            return action_result.set_status(phantom.APP_ERROR, "Either 'status' or 'severity' or 'owner' should be provided as parameters")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Either 'status' or 'severity' or 'owner' should be provided as parameters",
+            )
 
         if severity:
             severity = ITSI_EPISODE_SEVERITY_VALUES.get(severity)
             if not severity:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in the 'severity' field")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in the 'severity' field"
+                )
 
         if status:
             status = ITSI_EPISODE_STATUS_VALUES.get(status)
             if not status:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in the 'status' field")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in the 'status' field"
+                )
 
         # Create payload for POST request
         payload = dict()
@@ -482,11 +540,15 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         severity = ITSI_EPISODE_SEVERITY_VALUES.get(severity)
         if not severity:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in the 'severity' field")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid value in the 'severity' field"
+            )
 
         status = ITSI_EPISODE_STATUS_VALUES.get(status)
         if not status:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in the 'status' field")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid value in the 'status' field"
+            )
 
         # Check if itsi group id is valid or not
         ret_val, response = self._check_episode_status(itsi_group_id, action_result)
@@ -497,10 +559,19 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         episode_policy_id = response.get("itsi_policy_id")
 
         if episode_policy_id and itsi_policy_id != episode_policy_id:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide valid ITSI policy id")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide valid ITSI policy id"
+            )
 
         # Create payload for POST request
-        payload = {"_key": itsi_group_id, "status": status, "title": title, "description": description, "severity": severity, "owner": owner}
+        payload = {
+            "_key": itsi_group_id,
+            "status": status,
+            "title": title,
+            "description": description,
+            "severity": severity,
+            "owner": owner,
+        }
 
         # Create params for POST request
         q_params = {"break_group_policy_id": itsi_policy_id}
@@ -602,7 +673,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         try:
             summary["comment_id"] = response["comment_id"]
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Error while parsing API response to get the Comment ID")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error while parsing API response to get the Comment ID"
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -621,13 +694,18 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         earliest_time = param.get("earliest_time", "60 mins")
         max_results = param.get("max_results", 50)
 
-        ret_val, max_results = self._validate_integer(action_result, max_results, "'max_results' action parameter")
+        ret_val, max_results = self._validate_integer(
+            action_result, max_results, "'max_results' action parameter"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if earliest_time and earliest_time not in SPLUNKITSI_EVENT_TIME_RANGE:
             return action_result.set_status(
-                phantom.APP_ERROR, "Invalid earliest time provided. Must be one of: {}.".format(", ".join(SPLUNKITSI_EVENT_TIME_RANGE))
+                phantom.APP_ERROR,
+                "Invalid earliest time provided. Must be one of: {}.".format(
+                    ", ".join(SPLUNKITSI_EVENT_TIME_RANGE)
+                ),
             )
 
         # Check if itsi group id is valid or not
@@ -655,7 +733,11 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            "/servicesNS/nobody/itsi/search/jobs/export", action_result, method="get", params=q_params, headers=self._headers
+            "/servicesNS/nobody/itsi/search/jobs/export",
+            action_result,
+            method="get",
+            params=q_params,
+            headers=self._headers,
         )
 
         if phantom.is_fail(ret_val):
@@ -670,7 +752,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
                         phantom.APP_ERROR,
                         f"Splunk ITSI search failed: {message_text or 'upstream search error'}",
                     )
-                if message_type == "WARN" and any(marker in message_text.lower() for marker in ("cancel", "incomplete", "truncat")):
+                if message_type == "WARN" and any(
+                    marker in message_text.lower() for marker in ("cancel", "incomplete", "truncat")
+                ):
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         f"Splunk ITSI search returned incomplete results: {message_text}",
@@ -704,7 +788,10 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         if ticket_system and ticket_system not in SPLUNKITSI_TICKET_SYSTEMS:
             return action_result.set_status(
-                phantom.APP_ERROR, "Invalid ticket system provided. Must be one of: {}.".format(", ".join(SPLUNKITSI_TICKET_SYSTEMS))
+                phantom.APP_ERROR,
+                "Invalid ticket system provided. Must be one of: {}.".format(
+                    ", ".join(SPLUNKITSI_TICKET_SYSTEMS)
+                ),
             )
 
         if ticket_system == "New Custom Ticketing System":
@@ -820,7 +907,11 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
     def _list_services(self, action_result):
         # make rest call
         ret_val, response = self._make_rest_call(
-            "/servicesNS/nobody/SA-ITOA/itoa_interface/service", action_result, method="get", params=None, headers=self._headers
+            "/servicesNS/nobody/SA-ITOA/itoa_interface/service",
+            action_result,
+            method="get",
+            params=None,
+            headers=self._headers,
         )
 
         if phantom.is_fail(ret_val):
@@ -837,7 +928,11 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
     def _list_entities(self, action_result):
         # make rest call
         ret_val, response = self._make_rest_call(
-            "/servicesNS/nobody/SA-ITOA/itoa_interface/entity", action_result, method="get", params=None, headers=self._headers
+            "/servicesNS/nobody/SA-ITOA/itoa_interface/entity",
+            action_result,
+            method="get",
+            params=None,
+            headers=self._headers,
         )
 
         if phantom.is_fail(ret_val):
@@ -916,7 +1011,11 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            "/servicesNS/nobody/SA-ITOA/itoa_interface/entity", action_result, method="get", params=q_params, headers=self._headers
+            "/servicesNS/nobody/SA-ITOA/itoa_interface/entity",
+            action_result,
+            method="get",
+            params=q_params,
+            headers=self._headers,
         )
 
         if phantom.is_fail(ret_val):
@@ -951,7 +1050,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         if enabled is None:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                "Invalid service status. Must be one of: {}.".format(", ".join(OBJECT_STATUS_VALUES)),
+                "Invalid service status. Must be one of: {}.".format(
+                    ", ".join(OBJECT_STATUS_VALUES)
+                ),
             )
 
         # Create payload for POST request
@@ -1047,9 +1148,13 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             maintenance_window_end_time = response.get("end_time")
             maintenance_window_start_time = response.get("start_time")
             if maintenance_window_end_time and maintenance_window_end_time < time.time():
-                return action_result.set_status(phantom.APP_ERROR, "Maintenance window is already ended")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Maintenance window is already ended"
+                )
             if maintenance_window_start_time and maintenance_window_start_time > time.time():
-                return action_result.set_status(phantom.APP_ERROR, "Maintenance window is not started yet")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Maintenance window is not started yet"
+                )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -1067,20 +1172,27 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         # Optional values should use the .get() function
         start_time = param.get("start_time", None)
         # Integer validation for 'start_time' parameter
-        ret_val, start_time = self._validate_integer(action_result, start_time, "'start_time' action parameter")
+        ret_val, start_time = self._validate_integer(
+            action_result, start_time, "'start_time' action parameter"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         end_time = param.get("end_time", None)
         # Integer validation for 'end_time' parameter
-        ret_val, end_time = self._validate_integer(action_result, end_time, "'end_time' action parameter")
+        ret_val, end_time = self._validate_integer(
+            action_result, end_time, "'end_time' action parameter"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         relative_start_time = param.get("relative_start_time", 0)
         # Integer validation for 'relative_start_time' parameter
         ret_val, relative_start_time = self._validate_integer(
-            action_result, relative_start_time, "'relative_start_time' action parameter", allow_zero=True
+            action_result,
+            relative_start_time,
+            "'relative_start_time' action parameter",
+            allow_zero=True,
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1088,7 +1200,10 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         relative_end_time = param.get("relative_end_time", 300)
         # Integer validation for 'relative_end_time' parameter
         ret_val, relative_end_time = self._validate_integer(
-            action_result, relative_end_time, "'relative_end_time' action parameter", allow_zero=True
+            action_result,
+            relative_end_time,
+            "'relative_end_time' action parameter",
+            allow_zero=True,
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1119,7 +1234,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         if invalid_object_list:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                "Please provide valid object ids for selected object type. Invalid values {}.".format(", ".join(invalid_object_list)),
+                "Please provide valid object ids for selected object type. Invalid values {}.".format(
+                    ", ".join(invalid_object_list)
+                ),
             )
 
         object_ids = ", ".join(object_ids)
@@ -1135,7 +1252,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, "end_time out of range")
 
         current_epoch_time = time.time()
-        start_time_val = start_time if start_time is not None else current_epoch_time + relative_start_time
+        start_time_val = (
+            start_time if start_time is not None else current_epoch_time + relative_start_time
+        )
         end_time_val = end_time if end_time is not None else current_epoch_time + relative_end_time
 
         objects = None
@@ -1199,25 +1318,33 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         title = param.get("title", None)
         start_time = param.get("start_time", None)
         # Integer validation for 'start_time' parameter
-        ret_val, start_time = self._validate_integer(action_result, start_time, "'start_time' action parameter")
+        ret_val, start_time = self._validate_integer(
+            action_result, start_time, "'start_time' action parameter"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         end_time = param.get("end_time", None)
         # Integer validation for 'end_time' parameter
-        ret_val, end_time = self._validate_integer(action_result, end_time, "'end_time' action parameter")
+        ret_val, end_time = self._validate_integer(
+            action_result, end_time, "'end_time' action parameter"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         relative_start_time = param.get("relative_start_time", None)
         # Integer validation for 'relative_start_time' parameter
-        ret_val, relative_start_time = self._validate_integer(action_result, relative_start_time, "'relative_start_time' action parameter")
+        ret_val, relative_start_time = self._validate_integer(
+            action_result, relative_start_time, "'relative_start_time' action parameter"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         relative_end_time = param.get("relative_end_time", None)
         # Integer validation for 'relative_end_time' parameter
-        ret_val, relative_end_time = self._validate_integer(action_result, relative_end_time, "'relative_end_time' action parameter")
+        ret_val, relative_end_time = self._validate_integer(
+            action_result, relative_end_time, "'relative_end_time' action parameter"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1226,12 +1353,26 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         comment = param.get("comment", None)
 
         if all(
-            value is None for value in [title, relative_start_time, relative_end_time, start_time, end_time, object_type, object_ids, comment]
+            value is None
+            for value in [
+                title,
+                relative_start_time,
+                relative_end_time,
+                start_time,
+                end_time,
+                object_type,
+                object_ids,
+                comment,
+            ]
         ):
-            return action_result.set_status(phantom.APP_ERROR, "Please provide at least one parameter to update")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide at least one parameter to update"
+            )
 
         if (object_type and not object_ids) or (object_ids and not object_type):
-            return action_result.set_status(phantom.APP_ERROR, "Object type and object ids must be provided altogether")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Object type and object ids must be provided altogether"
+            )
 
         if object_ids:
             object_ids = [object_id.strip() for object_id in object_ids.split(",")]
@@ -1258,7 +1399,9 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             if invalid_object_list:
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    "Please provide valid object ids for selected object type. Invalid values {}.".format(", ".join(invalid_object_list)),
+                    "Please provide valid object ids for selected object type. Invalid values {}.".format(
+                        ", ".join(invalid_object_list)
+                    ),
                 )
 
             object_ids = ", ".join(object_ids)
@@ -1281,9 +1424,19 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         current_epoch_time = time.time()
         start_time_val = (
-            start_time if start_time is not None else (current_epoch_time + relative_start_time if relative_start_time is not None else None)
+            start_time
+            if start_time is not None
+            else (
+                current_epoch_time + relative_start_time
+                if relative_start_time is not None
+                else None
+            )
         )
-        end_time_val = end_time if end_time is not None else (current_epoch_time + relative_end_time if relative_end_time is not None else None)
+        end_time_val = (
+            end_time
+            if end_time is not None
+            else (current_epoch_time + relative_end_time if relative_end_time is not None else None)
+        )
 
         # Create payload for POST request
         payload = dict()
@@ -1510,7 +1663,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platform. Error: {e!s}")

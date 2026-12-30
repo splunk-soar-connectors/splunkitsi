@@ -26,7 +26,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from splunkitsi_consts import *
+import splunkitsi_consts as consts
 
 
 class RetVal(tuple):
@@ -70,23 +70,23 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)
+                        phantom.APP_ERROR, consts.VALID_INTEGER_MESSAGE.format(key=key)
                     ), None
 
                 parameter = int(parameter)
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)
+                    phantom.APP_ERROR, consts.VALID_INTEGER_MESSAGE.format(key=key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key=key)
+                    phantom.APP_ERROR, consts.NON_NEGATIVE_INTEGER_MESSAGE.format(key=key)
                 ), None
 
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, NON_ZERO_INTEGER_MESSAGE.format(key=key)
+                    phantom.APP_ERROR, consts.NON_ZERO_INTEGER_MESSAGE.format(key=key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -97,7 +97,7 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         :return: error message
         """
         error_code = None
-        error_message = ERROR_MESSAGE_UNAVAILABLE
+        error_message = consts.ERROR_MESSAGE_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -258,11 +258,11 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
     def _process_response(self, r, action_result):
         content_type = r.headers.get("Content-Type", "").lower()
-        if len(r.content) > SPLUNKITSI_MAX_RESPONSE_SIZE:
+        if len(r.content) > consts.SPLUNKITSI_MAX_RESPONSE_SIZE:
             return RetVal(
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    f"Response exceeds the {SPLUNKITSI_MAX_RESPONSE_SIZE}-byte limit, refusing to parse",
+                    f"Response exceeds the {consts.SPLUNKITSI_MAX_RESPONSE_SIZE}-byte limit, refusing to parse",
                 )
             )
 
@@ -329,7 +329,7 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
                 url,
                 auth=self._auth,
                 verify=config.get("verify_server_cert", True),
-                timeout=SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT,
                 **kwargs,
             )
         except requests.exceptions.ConnectionError:
@@ -418,11 +418,11 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         if action_id == "get_episode":
             if response.get("status"):
-                for key, value in ITSI_EPISODE_STATUS_VALUES.items():
+                for key, value in consts.ITSI_EPISODE_STATUS_VALUES.items():
                     if response["status"] == value:
                         response["status"] = key
             if response.get("severity"):
-                for key, value in ITSI_EPISODE_SEVERITY_VALUES.items():
+                for key, value in consts.ITSI_EPISODE_SEVERITY_VALUES.items():
                     if response["severity"] == value:
                         response["severity"] = key
             # Add the response into the data section
@@ -466,14 +466,14 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             )
 
         if severity:
-            severity = ITSI_EPISODE_SEVERITY_VALUES.get(severity)
+            severity = consts.ITSI_EPISODE_SEVERITY_VALUES.get(severity)
             if not severity:
                 return action_result.set_status(
                     phantom.APP_ERROR, "Please provide a valid value in the 'severity' field"
                 )
 
         if status:
-            status = ITSI_EPISODE_STATUS_VALUES.get(status)
+            status = consts.ITSI_EPISODE_STATUS_VALUES.get(status)
             if not status:
                 return action_result.set_status(
                     phantom.APP_ERROR, "Please provide a valid value in the 'status' field"
@@ -538,13 +538,13 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         severity = param["severity"]
         owner = param["owner"]
 
-        severity = ITSI_EPISODE_SEVERITY_VALUES.get(severity)
+        severity = consts.ITSI_EPISODE_SEVERITY_VALUES.get(severity)
         if not severity:
             return action_result.set_status(
                 phantom.APP_ERROR, "Please provide a valid value in the 'severity' field"
             )
 
-        status = ITSI_EPISODE_STATUS_VALUES.get(status)
+        status = consts.ITSI_EPISODE_STATUS_VALUES.get(status)
         if not status:
             return action_result.set_status(
                 phantom.APP_ERROR, "Please provide a valid value in the 'status' field"
@@ -613,7 +613,7 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         episode_status = response.get("status")
 
         # If the status is returned from the API as "5", then the episode is already closed
-        if episode_status and episode_status == ITSI_EPISODE_STATUS_VALUES["Closed"]:
+        if episode_status and episode_status == consts.ITSI_EPISODE_STATUS_VALUES["Closed"]:
             return action_result.set_status(phantom.APP_ERROR, "Episode is already closed")
 
         ret_val = self._handle_update_episode_helper(param, action_result)
@@ -700,11 +700,11 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if earliest_time and earliest_time not in SPLUNKITSI_EVENT_TIME_RANGE:
+        if earliest_time and earliest_time not in consts.SPLUNKITSI_EVENT_TIME_RANGE:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Invalid earliest time provided. Must be one of: {}.".format(
-                    ", ".join(SPLUNKITSI_EVENT_TIME_RANGE)
+                    ", ".join(consts.SPLUNKITSI_EVENT_TIME_RANGE)
                 ),
             )
 
@@ -715,7 +715,7 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             return action_result.get_status()
 
         # Create params for GET request
-        earliest_time = "-" + RELATIVE_TIME_VALUES.get(earliest_time, earliest_time)
+        earliest_time = "-" + consts.RELATIVE_TIME_VALUES.get(earliest_time, earliest_time)
         search_string = (
             "search index=itsi_grouped_alerts sourcetype=itsi_notable:group NOT source=itsi@internal@group_closing_event "
             'itsi_group_id="' + self._escape_spl_string_literal(itsi_group_id) + '"'
@@ -786,11 +786,11 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         ticket_url = param.get("ticket_url", "")
         custom_ticketing_system = param.get("custom_ticketing_system_name")
 
-        if ticket_system and ticket_system not in SPLUNKITSI_TICKET_SYSTEMS:
+        if ticket_system and ticket_system not in consts.SPLUNKITSI_TICKET_SYSTEMS:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Invalid ticket system provided. Must be one of: {}.".format(
-                    ", ".join(SPLUNKITSI_TICKET_SYSTEMS)
+                    ", ".join(consts.SPLUNKITSI_TICKET_SYSTEMS)
                 ),
             )
 
@@ -1046,12 +1046,12 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        enabled = OBJECT_STATUS_VALUES.get(service_status)
+        enabled = consts.OBJECT_STATUS_VALUES.get(service_status)
         if enabled is None:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Invalid service status. Must be one of: {}.".format(
-                    ", ".join(OBJECT_STATUS_VALUES)
+                    ", ".join(consts.OBJECT_STATUS_VALUES)
                 ),
             )
 
@@ -1590,7 +1590,7 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
         if not isinstance(self._state, dict):
             self.debug_print("Resetting the state file with the default format")
             self._state = {}
-            return self.set_status(phantom.APP_ERROR, SPLUNKITSI_STATE_FILE_CORRUPT_ERROR)
+            return self.set_status(phantom.APP_ERROR, consts.SPLUNKITSI_STATE_FILE_CORRUPT_ERROR)
 
         # get the asset config
         config = self.get_config()
@@ -1650,7 +1650,9 @@ if __name__ == "__main__":
             login_url = BaseConnector._get_phantom_base_url() + "login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(
+                login_url, verify=verify, timeout=consts.SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT
+            )
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -1668,7 +1670,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.SPLUNKITSI_DEFAULT_REQUEST_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:

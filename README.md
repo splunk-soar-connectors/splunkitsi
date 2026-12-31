@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.0.0 <br>
 Product Vendor: Splunk <br>
 Product Name: Splunk ITSI <br>
-Minimum Product Version: 5.2.0
+Minimum Product Version: 7.0.0
 
 This app integrates with Splunk IT Service Intelligence to provide operations on Splunk IT Service Intelligence episodes, services, entities, and object maintenance
 

@@ -14,8 +14,8 @@
     "utctime_updated": "2026-09-19T00:04:09.701067Z",
     "package_name": "phantom_splunkitsi",
     "main_module": "splunkitsi_connector.py",
-    "min_phantom_version": "5.2.0",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "fips_compliant": true,
     "latest_tested_versions": [
         "On-premise, Cloud v4.13.0"
@@ -4344,9 +4344,6 @@
                 "input_file": "wheels/shared/xmltodict-0.13.0-py2.py3-none-any.whl"
             }
         ]
-    },
-    "pip39_dependencies": {
-        "wheel": []
     },
     "pip313_dependencies": {
         "wheel": []

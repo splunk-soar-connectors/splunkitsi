@@ -1,4 +1,4 @@
-# File: splunkitsi_view.py
+# This source file is splunkitsi_view.py.
 #
 # Copyright (c) 2020-2026 Splunk Inc.
 #

@@ -1,4 +1,4 @@
-# File: splunkitsi_connector.py
+# This source file is splunkitsi_connector.py.
 #
 # Copyright (c) 2020-2026 Splunk Inc.
 #
@@ -1243,9 +1243,7 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
 
         comment = param.get("comment", None)
 
-        # start_time and end_time are expected to be defined in seconds since the epoch.
-        # The input type is numeric. Check whether we are within the limits, that is
-        # 0 <= t <= 2147483647
+        # Start and end times are seconds since the epoch, from 0 through 2147483647 inclusive.
         if (start_time is not None) and ((start_time < 0) or (start_time > 2147483647)):
             return action_result.set_status(phantom.APP_ERROR, "start_time out of range")
         if (end_time is not None) and ((end_time < 0) or (end_time > 2147483647)):
@@ -1414,9 +1412,7 @@ class SplunkItServiceIntelligenceConnector(BaseConnector):
             object_id_list = [x.strip() for x in object_ids.split(",")]
             objects = [{"_key": i, "object_type": object_type} for i in object_id_list]
 
-        # start_time and end_time are expected to be defined in seconds since the epoch.
-        # The input type is numeric. Check whether we are within the limits, that is
-        # 0 <= t <= 2147483647
+        # Start and end times are seconds since the epoch, from 0 through 2147483647 inclusive.
         if (start_time is not None) and ((start_time < 0) or (start_time > 2147483647)):
             return action_result.set_status(phantom.APP_ERROR, "start_time out of range")
         if (end_time is not None) and ((end_time < 0) or (end_time > 2147483647)):

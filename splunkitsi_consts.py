@@ -1,4 +1,4 @@
-# File: splunkitsi_consts.py
+# This source file is splunkitsi_consts.py.
 #
 # Copyright (c) 2020-2026 Splunk Inc.
 #
